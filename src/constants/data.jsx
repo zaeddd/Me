@@ -65,15 +65,15 @@ export const socialLinks = [
   {
     name: "Facebook",
     icon: FaFacebook,
-    link: "#",
+    link: "https://www.facebook.com/zaedrick.alvarico",
     color: "hover:text-sky-400",
   },
-  {
-    name: "YouTube",
-    icon: FaYoutube,
-    link: "#",
-    color: "hover:text-red-400",
-  },
+  // {
+  //   name: "YouTube",
+  //   icon: FaYoutube,
+  //   link: "#",
+  //   color: "hover:text-red-400",
+  // },
 ];
 
 export const experiences = [

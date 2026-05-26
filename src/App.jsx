@@ -133,12 +133,8 @@ function App() {
 
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                     <button className="gradient-btn">
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                      Open Project
+                      <a href={project.github} target="_blank" rel="noreferrer">
+                        Open Project
                       </a>
                       <ExternalLink size={14} />
                     </button>
@@ -184,7 +180,7 @@ function App() {
 
           <motion.div
             variants={itemVariants}
-            className="card card-violet md:col-span-1 row-span-3 flex flex-col justify-center gap-4"
+            className="card card-violet md:col-span-1 row-span-2 flex flex-col justify-center gap-4"
           >
             <h2 className="section-title">
               <User size={20} className="text-violet-400" />
@@ -351,7 +347,7 @@ function App() {
 
           <motion.div
             variants={itemVariants}
-            className="card card-orange row-span-2 flex flex-col gap-3 overflow-hidden group"
+            className="card card-orange row-span-3 flex flex-col gap-3 overflow-hidden group"
           >
             <h2 className="section-title">
               <Trophy size={20} className="text-amber-400" />
