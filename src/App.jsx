@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-
-import {
-  Clock,
-  Trophy,
-  User,
-  BriefcaseBusiness,
-  ExternalLink,
-  Mail,
-} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Award, ExternalLink, Mail } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 
 import {
   personalInfo,
@@ -20,351 +13,417 @@ import {
   achievements,
   skills,
   certificates,
-  animatedBlobs,
 } from "./constants/data";
 
 import pp from "./assets/pp.jpg";
-import { li } from "motion/react-m";
 
-function App() {
-  const [time, setTime] = useState("");
-  const [mounted, setMounted] = useState(false);
+const navLinks = [
+  { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
+  { label: "Skills", href: "#skills" },
+  { label: "Contact", href: "#contact" },
+];
+
+function formatTime(timeZone) {
+  return new Date().toLocaleTimeString("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function useLocalTime(timeZone) {
+  const [time, setTime] = useState(() => formatTime(timeZone));
 
   useEffect(() => {
-    setMounted(true);
-    setTime(new Date().toLocaleTimeString());
-    const timer = setInterval(
-      () => setTime(new Date().toLocaleTimeString()),
-      1000,
-    );
-    return () => clearInterval(timer);
-  }, []);
+    const id = setInterval(() => setTime(formatTime(timeZone)), 15000);
+    return () => clearInterval(id);
+  }, [timeZone]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.25,
-        ease: "easeOut",
-        duration: 0.7,
-      },
-    },
+  return time;
+}
+
+function getProjectLink(url) {
+  if (!url || url === "#") return null;
+  const isRepo = url.includes("github.com");
+  return {
+    url,
+    label: isRepo ? "Source code" : "Live site",
+    Icon: isRepo ? FaGithub : ExternalLink,
   };
+}
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 40 },
+function Section({ id, title, children }) {
+  return (
+    <section id={id} className="border-t border-line py-14 md:py-20">
+      <div className="grid gap-8 md:grid-cols-[12rem_1fr] md:gap-12">
+        <h2 className="font-display text-3xl font-bold tracking-tight md:sticky md:top-24 md:self-start md:text-4xl">
+          {title}
+        </h2>
+        <div>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+function Header() {
+  return (
+    <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8">
+        <a href="#top" className="font-display text-lg font-bold">
+          <span className="sm:hidden">ZA</span>
+          <span className="hidden sm:inline">{personalInfo.name}</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul className="flex items-center gap-4 text-sm font-medium text-mist sm:gap-7">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="transition-colors hover:text-cobalt"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  const reduceMotion = useReducedMotion();
+  const time = useLocalTime(personalInfo.timeZone);
+  const [firstName, ...rest] = personalInfo.name.split(" ");
+  const lastName = rest.join(" ");
+
+  const container = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.1 } },
+  };
+  const item = {
+    hidden: { opacity: 0, y: 18 },
     show: {
       opacity: 1,
       y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
   return (
-    <>
-      <div className="relative min-h-screen flex justify-center items-center bg-[#0a0a0a] text-white p-4 md:py-14 font-mono overflow-hidden">
-        {animatedBlobs.map((blob, i) => (
-          <motion.div
-            key={i}
-            className={`absolute rounded-full ${blob.className}`}
-            animate={blob.animate}
-            transition={{
-              duration: blob.duration,
-              ease: "easeInOut",
-              repeat: Infinity,
-              repeatType: "mirror",
-            }}
-          />
-        ))}
-
-        <motion.main
-          variants={containerVariants}
-          initial="hidden"
-          animate={mounted ? "show" : "hidden"}
-          className="main-grid"
+    <motion.div
+      variants={container}
+      initial={reduceMotion ? false : "hidden"}
+      animate="show"
+      className="grid items-center gap-12 py-14 md:grid-cols-[1.45fr_1fr] md:py-24"
+    >
+      <div>
+        <motion.p
+          variants={item}
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium"
         >
-          <motion.div
-            variants={itemVariants}
-            className="card card-cyan md:col-span-1 row-span-3 flex flex-col justify-center gap-3"
+          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+          Open to work
+        </motion.p>
+
+        <motion.h1
+          variants={item}
+          className="mt-6 font-display text-[clamp(3.25rem,11vw,7.5rem)] font-extrabold leading-[0.92] tracking-tighter"
+        >
+          {firstName}
+          <br />
+          {lastName}
+        </motion.h1>
+
+        <motion.p
+          variants={item}
+          className="mt-6 font-display text-xl font-semibold text-cobalt md:text-2xl"
+        >
+          {personalInfo.role}
+        </motion.p>
+
+        <motion.p
+          variants={item}
+          className="mt-4 max-w-[58ch] text-lg leading-relaxed text-mist"
+        >
+          {personalInfo.bio}
+        </motion.p>
+
+        <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
+          <a
+            href="#projects"
+            className="rounded-full bg-cobalt px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-cobalt-deep"
           >
-            <img
-              src={pp}
-              alt="Profile"
-              className="w-[70px] h-[70px] rounded-full object-cover "
-            />
-            <h2 className="section-title">
-              <User size={22} className="text-violet-400" />
-              <p>{personalInfo.name}</p>
-            </h2>
-
-            <p className="text-slate-300 text-sm leading-relaxed">
-              {personalInfo.bio}
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-violet md:col-span-1 row-span-4 flex flex-col"
+            See my projects
+          </a>
+          <a
+            href={`mailto:${personalInfo.email}`}
+            className="rounded-full border border-ink px-6 py-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-white"
           >
-            <h2 className="section-title">
-              <Trophy size={20} className="text-violet-400" />
-              <span>Projects</span>
-            </h2>
+            Email me
+          </a>
+        </motion.div>
 
-            <ul className="space-y-3 px-3 text-sm overflow-y-auto overflow-x-hidden">
-              {projects.map((project, i) => (
-                <li key={i} className="soft-card group relative">
-                  {/* Title + Tech */}
-                  <span className="text-white font-medium flex flex-col gap-1">
+        <motion.p variants={item} className="mt-6 text-sm text-mist">
+          Local time in the {personalInfo.location}:{" "}
+          <span className="font-semibold text-ink tabular-nums">{time}</span>
+        </motion.p>
+      </div>
+
+      <motion.div variants={item} className="relative mx-auto w-full max-w-sm">
+        <div
+          className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2.5rem] border-2 border-ink"
+          aria-hidden
+        />
+        <img
+          src={pp}
+          alt={`Illustrated portrait of ${personalInfo.name}`}
+          width="800"
+          height="800"
+          className="relative aspect-square w-full rounded-[2.5rem] object-cover"
+        />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function Projects() {
+  return (
+    <Section id="projects" title="Projects">
+      <ul className="border-t border-line">
+        {projects.map((project) => {
+          const link = getProjectLink(project.github);
+          const Row = link ? "a" : "div";
+          const rowProps = link
+            ? { href: link.url, target: "_blank", rel: "noreferrer" }
+            : {};
+
+          return (
+            <li key={project.title} className="border-b border-line">
+              <Row
+                {...rowProps}
+                className="group -mx-4 grid gap-3 rounded-xl px-4 py-6 transition-colors hover:bg-surface md:grid-cols-[1fr_auto] md:gap-8"
+              >
+                <div>
+                  <h3 className="font-display text-xl font-semibold">
                     {project.title}
-                    <span className="text-xs text-violet-300">
-                      {project.tech}
-                    </span>
-                  </span>
-
-                  {/* Description */}
-                  <p className="mt-2 text-slate-400 leading-relaxed">
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-cobalt">
+                    {project.tech}
+                  </p>
+                  <p className="mt-2 max-w-[62ch] leading-relaxed text-mist">
                     {project.desc}
                   </p>
+                </div>
+                {link ? (
+                  <span className="inline-flex items-center gap-2 self-start text-sm font-semibold transition-colors group-hover:text-cobalt">
+                    <link.Icon size={16} aria-hidden />
+                    {link.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
+                ) : (
+                  <span className="self-start text-sm text-mist">
+                    No public link
+                  </span>
+                )}
+              </Row>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
 
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <button className="gradient-btn">
-                      <a href={project.github} target="_blank" rel="noreferrer">
-                        Open Project
-                      </a>
-                      <ExternalLink size={14} />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-          <motion.div
-            variants={itemVariants}
-            className="card card-blue row-span-2 flex flex-col justify-center items-start gap-3 overflow-hidden"
-          >
-            <h2 className="section-title">
-              <Clock size={20} className="text-cyan-400" />
-              <span>My Local Time [{personalInfo.location}]</span>
-            </h2>
-            <p className="text-6xl font-bold tracking-tight bg-gradient-to-r from-white via-violet-200 to-cyan-200 bg-clip-text text-transparent relative">
-              {time}
+function Experience() {
+  const timeline = [...experiences].reverse();
+
+  return (
+    <Section id="experience" title="Experience">
+      <ol className="relative space-y-10 border-l border-line pl-8">
+        {timeline.map((exp) => (
+          <li key={`${exp.company}-${exp.period}`} className="relative">
+            <span
+              className="absolute left-[calc(-2rem-6.5px)] top-2 h-3 w-3 rounded-full border-2 border-cobalt bg-paper"
+              aria-hidden
+            />
+            <p className="font-display text-sm font-semibold text-cobalt">
+              {exp.period}
             </p>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-green row-span-2 flex flex-col justify-center overflow-hidden"
-          >
-            <h2 className="section-title">
-              <Mail size={20} className="text-emerald-400" />
-              <span>Contact</span>
-            </h2>
-
-            <div className="text-slate-300 flex flex-col gap-4">
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Feel free to reach out to me for any inquiries, collaborations,
+            <h3 className="mt-1 font-display text-xl font-semibold">
+              {exp.title}
+            </h3>
+            <p className="text-mist">{exp.company}</p>
+            {exp.desc.trim() && (
+              <p className="mt-3 max-w-[62ch] leading-relaxed text-mist">
+                {exp.desc}
               </p>
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="w-full bg-green-500/10 border border-green-500/20 hover:border-green-500/50 text-green-400 hover:text-white font-medium py-2 rounded-lg text-center transition-all duration-300"
-              >
-                Send Mail
-              </a>
-            </div>
-          </motion.div>
+            )}
+          </li>
+        ))}
+      </ol>
 
-          <motion.div
-            variants={itemVariants}
-            className="card card-violet md:col-span-1 row-span-2 flex flex-col justify-center gap-4"
-          >
-            <h2 className="section-title">
-              <User size={20} className="text-violet-400" />
-              <span>Social Links</span>
-            </h2>
+      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+        {achievements.map((ach) => (
+          <div key={ach.title} className="bg-surface p-5">
+            <dd className="font-display text-3xl font-bold tracking-tight">
+              {ach.value}
+            </dd>
+            <dt className="mt-1 text-sm font-semibold">{ach.title}</dt>
+            <dd className="mt-1 text-xs leading-snug text-mist">{ach.desc}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  );
+}
 
-            <ul className="space-y-3">
-              {socialLinks.map((social, i) => (
-                <motion.li
-                  key={i}
-                  whileHover={{ x: 4 }}
-                  whileTap={{ scale: 0.98 }}
+function Skills() {
+  return (
+    <Section id="skills" title="Skills">
+      <div className="grid gap-8 sm:grid-cols-2">
+        {skills.map((group) => (
+          <div key={group.category}>
+            <h3 className="font-display text-lg font-semibold">
+              {group.category}
+            </h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {group.skills.map((skill) => (
+                <li
+                  key={skill}
+                  className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm"
                 >
-                  <a
-                    href={social.link}
-                    target="_blank"
-                    className={`group flex gap-3 items-center text-slate-400 ${social.color} transition-colors duration-300`}
-                  >
-                    <span className="p-2 rounded-lg bg-white/5">
-                      <social.icon size={18} />
-                    </span>
-                    <span className="relative font-medium">
-                      {social.name}
-                      <span className="absolute left-0 -bottom-1 w-0 h-[2px] bg-gradient-to-r from-violet-500 to-cyan-500 transition-all duration-300 group-hover:w-full"></span>
-                    </span>
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-cyan md:col-span1 row-span-3 flex flex-col"
-          >
-            <h2 className="section-title">
-              <BriefcaseBusiness size={20} className="text-cyan-400" />
-              <span>Experience</span>
-            </h2>
-
-            <ul className="space-y-3 px-3 text-sm overflow-y-auto overflow-x-hidden">
-              {experiences.map((exp, i) => (
-                <li key={i} className="soft-card group">
-                  <span className="text-white font-medium flex items-center gap-2">
-                    {exp.title} - {exp.company}
-                  </span>
-                  <span className="text-xs text-slate-500">{exp.period}</span>
-                  <p className="mt-2 text-slate-400 leading-relaxed">
-                    {exp.desc}
-                  </p>
+                  {skill}
                 </li>
               ))}
             </ul>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-green row-span-2 flex flex-col justify-center gap-3 group"
-          >
-            <h2 className="section-title">
-              <BriefcaseBusiness size={20} className="text-emerald-400" />
-              <span>Favorite Tools</span>
-            </h2>
-
-            <ul className="space-y-2 text-sm">
-              {tools.map((tool, i) => (
-                <motion.li
-                  key={i}
-                  whileHover={{ x: 4 }}
-                  className="flex flex-items gap-2 group"
-                >
-                  <span className="bullet bg-green-400/50 group-hover:bg-green-400">
-                    {tool.name}
-                  </span>
-                  {tool}
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-green row-span-2 flex flex-col justify-center group"
-          >
-            <h2 className="section-title">
-              <Trophy size={20} className="text-emerald-400" />
-              <span>Goals</span>
-            </h2>
-
-            <ul className="text-slate-400 text-sm space-y-2">
-              {goals.map((goal, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="bullet mt-1 bg-emerald-400/50 group-hover:bg-emerald-400"></span>
-                  {goal}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-yellow row-span-3 sm:row-span-4 flex flex-col gap-4"
-          >
-            <h2 className="section-title">
-              <Trophy size={20} className="text-yellow-400" />
-              <span>Achievements & Metrics</span>
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-400">
-              {achievements.map((ach, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.03 }}
-                  className="stats-box"
-                >
-                  <span
-                    className={`font-bold text-lg ${
-                      ach.color === "yellow"
-                        ? "text-yellow-400"
-                        : ach.color === "cyan"
-                          ? "text-cyan-400"
-                          : ach.color === "pink"
-                            ? "text-pink-400"
-                            : "text-violet-400"
-                    }`}
-                  >
-                    {ach.value}
-                  </span>
-                  <h3 className="mt-1 font-medium text-white/90">
-                    {ach.title}
-                  </h3>
-                  <p className="mt-1 text-slate-400 text-xs leading-snug">
-                    {ach.desc}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-cyan row-span-5 flex flex-col overflow-hidden"
-          >
-            <h2 className="section-title">
-              <User size={20} className="text-cyan-400" />
-              <span>Skills</span>
-            </h2>
-            <ul className="space-y-4 text-sm text-slate-400 overflow-y-auto max-h-[450px]">
-              {skills.map((group, i) => (
-                <li key={i} className="space-y-3">
-                  <span className="font-medium text-white/90">
-                    {group.category}
-                  </span>
-                  <ul className="ml-4 space-y-">
-                    {group.skills.map((skill, j) => (
-                      <li key={j} className="hover-items mt-1">
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="card card-orange row-span-3 flex flex-col gap-3 overflow-hidden group"
-          >
-            <h2 className="section-title">
-              <Trophy size={20} className="text-amber-400" />
-              <span>Certificates</span>
-            </h2>
-            <ul className="space-y-2 text-2 text-slate-400">
-              {certificates.map((cert, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className="bullet bg-amber-600/50 group-hover:bg-amber-400"></span>
-                  {cert}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        </motion.main>
+          </div>
+        ))}
       </div>
-    </>
+
+      <h3 className="mt-14 font-display text-lg font-semibold">
+        Tools I work with
+      </h3>
+      <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+        {tools.map((tool) => {
+          const [name, purpose] = tool.split(" – ");
+          return (
+            <li
+              key={tool}
+              className="flex items-baseline justify-between gap-4 border-b border-line py-3"
+            >
+              <span className="font-semibold">{name}</span>
+              <span className="text-sm text-mist">{purpose}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+function Goals() {
+  return (
+    <Section id="goals" title="Goals">
+      <ul className="space-y-4">
+        {goals.map((goal) => (
+          <li key={goal} className="flex items-start gap-4 text-lg leading-snug">
+            <span
+              className="mt-2 h-2.5 w-2.5 shrink-0 rounded-sm bg-ember"
+              aria-hidden
+            />
+            {goal}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Certificates() {
+  return (
+    <Section id="certificates" title="Certificates">
+      <ul className="border-t border-line">
+        {certificates.map((cert) => (
+          <li
+            key={cert}
+            className="flex items-start gap-3 border-b border-line py-4"
+          >
+            <Award size={20} className="mt-0.5 shrink-0 text-cobalt" aria-hidden />
+            {cert}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="pb-16 pt-4 md:pb-24">
+      <div className="rounded-[2rem] bg-ink p-8 text-white md:p-14">
+        <h2 className="max-w-[16ch] font-display text-4xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
+          Looking for a web developer?
+        </h2>
+        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/70">
+          I’m open to frontend and web developer roles, and happy to talk about
+          collaborations. Send me a message and I’ll reply as soon as I can.
+        </p>
+
+        <a
+          href={`mailto:${personalInfo.email}`}
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-ember"
+        >
+          <Mail size={18} aria-hidden />
+          {personalInfo.email}
+        </a>
+
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6">
+          {socialLinks.map((social) => (
+            <li key={social.name}>
+              <a
+                href={social.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-white/80 transition-colors hover:text-white"
+              >
+                <social.icon size={18} aria-hidden />
+                {social.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <div id="top" className="min-h-screen">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main" className="mx-auto max-w-5xl px-5 md:px-8">
+        <Hero />
+        <Projects />
+        <Experience />
+        <Skills />
+        <Goals />
+        <Certificates />
+        <Contact />
+      </main>
+      <footer className="border-t border-line py-8 text-center text-sm text-mist">
+        © {new Date().getFullYear()} {personalInfo.name}
+      </footer>
+    </div>
   );
 }
 
