@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Award, ExternalLink, Mail } from "lucide-react";
+import { Award, ExternalLink, Mail, Moon, Sun } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
 import {
@@ -43,6 +43,27 @@ function useLocalTime(timeZone) {
   return time;
 }
 
+function useTheme() {
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "dark",
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0f1923" : "#ece8e1");
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* storage unavailable: theme just won't persist */
+    }
+  }, [theme]);
+
+  const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  return [theme, toggle];
+}
+
 function getProjectLink(url) {
   if (!url || url === "#") return null;
   const isRepo = url.includes("github.com");
@@ -56,8 +77,12 @@ function getProjectLink(url) {
 function Section({ id, title, children }) {
   return (
     <section id={id} className="border-t border-line py-14 md:py-20">
-      <div className="grid gap-8 md:grid-cols-[12rem_1fr] md:gap-12">
-        <h2 className="font-display text-3xl font-bold tracking-tight md:sticky md:top-24 md:self-start md:text-4xl">
+      <div className="grid gap-8 md:grid-cols-[15rem_1fr] md:gap-12">
+        <h2 className="flex items-center gap-3 font-display text-4xl font-extrabold uppercase tracking-wide md:sticky md:top-24 md:self-start">
+          <span
+            className="h-8 w-1.5 shrink-0 -skew-x-12 bg-accent"
+            aria-hidden
+          />
           {title}
         </h2>
         <div>{children}</div>
@@ -66,28 +91,45 @@ function Section({ id, title, children }) {
   );
 }
 
-function Header() {
+function Header({ theme, onToggleTheme }) {
+  const isDark = theme === "dark";
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8">
-        <a href="#top" className="font-display text-lg font-bold">
-          <span className="sm:hidden">ZA</span>
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3 md:px-8">
+        <a
+          href="#top"
+          className="flex items-center gap-3 font-display text-xl font-bold uppercase tracking-wide"
+        >
+          <span className="-skew-x-12 bg-accent px-2 py-0.5 text-on-accent">
+            <span className="inline-block skew-x-12">ZA</span>
+          </span>
           <span className="hidden sm:inline">{personalInfo.name}</span>
         </a>
-        <nav aria-label="Primary">
-          <ul className="flex items-center gap-4 text-sm font-medium text-mist sm:gap-7">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="transition-colors hover:text-cobalt"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+
+        <div className="flex items-center gap-4 sm:gap-6">
+          <nav aria-label="Primary">
+            <ul className="flex items-center gap-3 font-display text-base font-semibold uppercase tracking-wider text-muted sm:gap-6">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="transition-colors hover:text-accent-ink"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center border border-line transition-colors hover:border-accent hover:text-accent-ink"
+          >
+            {isDark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -122,15 +164,15 @@ function Hero() {
       <div>
         <motion.p
           variants={item}
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium"
+          className="cut inline-flex items-center gap-2 bg-surface px-4 py-1.5 font-display text-base font-semibold uppercase tracking-wider"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+          <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
           Open to work
         </motion.p>
 
         <motion.h1
           variants={item}
-          className="mt-6 font-display text-[clamp(3.25rem,11vw,7.5rem)] font-extrabold leading-[0.92] tracking-tighter"
+          className="mt-6 font-display text-[clamp(3.5rem,14vw,9.5rem)] font-extrabold uppercase leading-[0.85] tracking-tight"
         >
           {firstName}
           <br />
@@ -139,14 +181,15 @@ function Hero() {
 
         <motion.p
           variants={item}
-          className="mt-6 font-display text-xl font-semibold text-cobalt md:text-2xl"
+          className="mt-6 flex items-center gap-3 font-display text-2xl font-bold uppercase tracking-widest text-accent-ink md:text-3xl"
         >
+          <span className="h-0.5 w-10 bg-accent" aria-hidden />
           {personalInfo.role}
         </motion.p>
 
         <motion.p
           variants={item}
-          className="mt-4 max-w-[58ch] text-lg leading-relaxed text-mist"
+          className="mt-4 max-w-[58ch] text-lg leading-relaxed text-muted"
         >
           {personalInfo.bio}
         </motion.p>
@@ -154,27 +197,31 @@ function Hero() {
         <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
           <a
             href="#projects"
-            className="rounded-full bg-cobalt px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-cobalt-deep"
+            className="cut bg-accent px-8 py-3 font-display text-lg font-bold uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover"
           >
             See my projects
           </a>
           <a
             href={`mailto:${personalInfo.email}`}
-            className="rounded-full border border-ink px-6 py-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-white"
+            className="cut bg-fg px-8 py-3 font-display text-lg font-bold uppercase tracking-wider text-canvas transition-opacity hover:opacity-85"
           >
             Email me
           </a>
         </motion.div>
 
-        <motion.p variants={item} className="mt-6 text-sm text-mist">
+        <motion.p variants={item} className="mt-6 text-sm text-muted">
           Local time in the {personalInfo.location}:{" "}
-          <span className="font-semibold text-ink tabular-nums">{time}</span>
+          <span className="font-semibold text-fg tabular-nums">{time}</span>
         </motion.p>
       </div>
 
       <motion.div variants={item} className="relative mx-auto w-full max-w-sm">
         <div
-          className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2.5rem] border-2 border-ink"
+          className="cut-lg absolute inset-0 translate-x-4 translate-y-4 bg-accent"
+          aria-hidden
+        />
+        <span
+          className="absolute -left-3 -top-3 z-10 h-7 w-7 border-l-2 border-t-2 border-fg"
           aria-hidden
         />
         <img
@@ -182,7 +229,7 @@ function Hero() {
           alt={`Illustrated portrait of ${personalInfo.name}`}
           width="800"
           height="800"
-          className="relative aspect-square w-full rounded-[2.5rem] object-cover"
+          className="cut-lg relative aspect-square w-full object-cover"
         />
       </motion.div>
     </motion.div>
@@ -204,27 +251,27 @@ function Projects() {
             <li key={project.title} className="border-b border-line">
               <Row
                 {...rowProps}
-                className="group -mx-4 grid gap-3 rounded-xl px-4 py-6 transition-colors hover:bg-surface md:grid-cols-[1fr_auto] md:gap-8"
+                className="group -mx-4 grid gap-3 px-4 py-6 transition-colors hover:bg-surface hover:shadow-[inset_3px_0_0_var(--accent)] md:grid-cols-[1fr_auto] md:gap-8"
               >
                 <div>
-                  <h3 className="font-display text-xl font-semibold">
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-wide">
                     {project.title}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-cobalt">
+                  <p className="mt-1 text-sm font-semibold text-accent-ink">
                     {project.tech}
                   </p>
-                  <p className="mt-2 max-w-[62ch] leading-relaxed text-mist">
+                  <p className="mt-2 max-w-[62ch] leading-relaxed text-muted">
                     {project.desc}
                   </p>
                 </div>
                 {link ? (
-                  <span className="inline-flex items-center gap-2 self-start text-sm font-semibold transition-colors group-hover:text-cobalt">
+                  <span className="inline-flex items-center gap-2 self-start text-sm font-semibold transition-colors group-hover:text-accent-ink">
                     <link.Icon size={16} aria-hidden />
                     {link.label}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </span>
                 ) : (
-                  <span className="self-start text-sm text-mist">
+                  <span className="self-start text-sm text-muted">
                     No public link
                   </span>
                 )}
@@ -246,18 +293,18 @@ function Experience() {
         {timeline.map((exp) => (
           <li key={`${exp.company}-${exp.period}`} className="relative">
             <span
-              className="absolute left-[calc(-2rem-6.5px)] top-2 h-3 w-3 rounded-full border-2 border-cobalt bg-paper"
+              className="absolute left-[calc(-2rem-6.5px)] top-2 h-3 w-3 rotate-45 bg-accent"
               aria-hidden
             />
-            <p className="font-display text-sm font-semibold text-cobalt">
+            <p className="font-display text-lg font-bold tracking-widest text-accent-ink">
               {exp.period}
             </p>
-            <h3 className="mt-1 font-display text-xl font-semibold">
+            <h3 className="mt-1 font-display text-2xl font-bold uppercase tracking-wide">
               {exp.title}
             </h3>
-            <p className="text-mist">{exp.company}</p>
+            <p className="text-muted">{exp.company}</p>
             {exp.desc.trim() && (
-              <p className="mt-3 max-w-[62ch] leading-relaxed text-mist">
+              <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
                 {exp.desc}
               </p>
             )}
@@ -265,14 +312,14 @@ function Experience() {
         ))}
       </ol>
 
-      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+      <dl className="mt-14 grid grid-cols-2 gap-px border border-line bg-line">
         {achievements.map((ach) => (
-          <div key={ach.title} className="bg-surface p-5">
-            <dd className="font-display text-3xl font-bold tracking-tight">
+          <div key={ach.title} className="border-t-2 border-accent bg-surface p-5">
+            <dd className="font-display text-4xl font-extrabold uppercase tracking-wide">
               {ach.value}
             </dd>
             <dt className="mt-1 text-sm font-semibold">{ach.title}</dt>
-            <dd className="mt-1 text-xs leading-snug text-mist">{ach.desc}</dd>
+            <dd className="mt-1 text-xs leading-snug text-muted">{ach.desc}</dd>
           </div>
         ))}
       </dl>
@@ -286,14 +333,14 @@ function Skills() {
       <div className="grid gap-8 sm:grid-cols-2">
         {skills.map((group) => (
           <div key={group.category}>
-            <h3 className="font-display text-lg font-semibold">
+            <h3 className="font-display text-xl font-bold uppercase tracking-wider text-accent-ink">
               {group.category}
             </h3>
             <ul className="mt-3 flex flex-wrap gap-2">
               {group.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm"
+                  className="cut bg-surface px-4 py-1.5 text-sm font-medium"
                 >
                   {skill}
                 </li>
@@ -303,7 +350,7 @@ function Skills() {
         ))}
       </div>
 
-      <h3 className="mt-14 font-display text-lg font-semibold">
+      <h3 className="mt-14 font-display text-xl font-bold uppercase tracking-wider text-accent-ink">
         Tools I work with
       </h3>
       <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
@@ -315,7 +362,7 @@ function Skills() {
               className="flex items-baseline justify-between gap-4 border-b border-line py-3"
             >
               <span className="font-semibold">{name}</span>
-              <span className="text-sm text-mist">{purpose}</span>
+              <span className="text-sm text-muted">{purpose}</span>
             </li>
           );
         })}
@@ -331,7 +378,7 @@ function Goals() {
         {goals.map((goal) => (
           <li key={goal} className="flex items-start gap-4 text-lg leading-snug">
             <span
-              className="mt-2 h-2.5 w-2.5 shrink-0 rounded-sm bg-ember"
+              className="mt-2 h-2.5 w-2.5 shrink-0 rotate-45 bg-accent"
               aria-hidden
             />
             {goal}
@@ -351,7 +398,7 @@ function Certificates() {
             key={cert}
             className="flex items-start gap-3 border-b border-line py-4"
           >
-            <Award size={20} className="mt-0.5 shrink-0 text-cobalt" aria-hidden />
+            <Award size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden />
             {cert}
           </li>
         ))}
@@ -363,31 +410,31 @@ function Certificates() {
 function Contact() {
   return (
     <section id="contact" className="pb-16 pt-4 md:pb-24">
-      <div className="rounded-[2rem] bg-ink p-8 text-white md:p-14">
-        <h2 className="max-w-[16ch] font-display text-4xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
+      <div className="cut-lg bg-panel p-8 text-panel-fg md:p-14">
+        <h2 className="max-w-[14ch] font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-7xl">
           Looking for a web developer?
         </h2>
-        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/70">
+        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-panel-muted">
           I’m open to frontend and web developer roles, and happy to talk about
           collaborations. Send me a message and I’ll reply as soon as I can.
         </p>
 
         <a
           href={`mailto:${personalInfo.email}`}
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-ember"
+          className="cut mt-8 inline-flex items-center gap-2 bg-panel-btn px-8 py-3 font-display text-lg font-bold tracking-wider text-panel-btn-fg transition-opacity hover:opacity-85"
         >
           <Mail size={18} aria-hidden />
           {personalInfo.email}
         </a>
 
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6">
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-current/25 pt-6">
           {socialLinks.map((social) => (
             <li key={social.name}>
               <a
                 href={social.link}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-white/80 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 font-display text-lg font-semibold uppercase tracking-wider underline-offset-4 hover:underline"
               >
                 <social.icon size={18} aria-hidden />
                 {social.name}
@@ -402,15 +449,17 @@ function Contact() {
 }
 
 function App() {
+  const [theme, toggleTheme] = useTheme();
+
   return (
     <div id="top" className="min-h-screen">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-canvas"
       >
         Skip to content
       </a>
-      <Header />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
       <main id="main" className="mx-auto max-w-5xl px-5 md:px-8">
         <Hero />
         <Projects />
@@ -420,7 +469,7 @@ function App() {
         <Certificates />
         <Contact />
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-mist">
+      <footer className="border-t border-line py-8 text-center text-sm text-muted">
         © {new Date().getFullYear()} {personalInfo.name}
       </footer>
     </div>

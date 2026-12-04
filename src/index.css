@@ -1,17 +1,92 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+/* Light theme (default tokens) */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #ece8e1;
+  --surface: #f7f4ee;
+  --fg: #0f1923;
+  --muted: #4d5a67;
+  --line: #cfc9bf;
+  --grid: rgba(15, 25, 35, 0.045);
+  --accent: #ff4655;
+  --accent-hover: #e63a49;
+  --accent-ink: #b02a37;
+  --on-accent: #0f1923;
+  --panel: #0f1923;
+  --panel-fg: #ece8e1;
+  --panel-muted: rgba(236, 232, 225, 0.78);
+  --panel-btn: #ff4655;
+  --panel-btn-fg: #0f1923;
+}
 
-  --color-ink: #0e1320;
-  --color-paper: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-cobalt: #2f5bea;
-  --color-cobalt-deep: #1f3fb8;
-  --color-mist: #566074;
-  --color-line: #dde1e8;
-  --color-ember: #ff8a3d;
+/* Dark theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0f1923;
+  --surface: #1a2733;
+  --fg: #ece8e1;
+  --muted: #9aa7b4;
+  --line: #2c3a47;
+  --grid: rgba(236, 232, 225, 0.035);
+  --accent: #ff4655;
+  --accent-hover: #ff6874;
+  --accent-ink: #ff4655;
+  --on-accent: #0f1923;
+  --panel: #ff4655;
+  --panel-fg: #0f1923;
+  --panel-muted: rgba(15, 25, 35, 0.82);
+  --panel-btn: #0f1923;
+  --panel-btn-fg: #ece8e1;
+}
+
+@theme inline {
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-panel: var(--panel);
+  --color-panel-fg: var(--panel-fg);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-btn: var(--panel-btn);
+  --color-panel-btn-fg: var(--panel-btn-fg);
+}
+
+/* Angled "cut corner" shapes */
+@utility cut {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  &:focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: -5px;
+  }
+}
+
+@utility cut-lg {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 28px) 0,
+    100% 28px,
+    100% 100%,
+    28px 100%,
+    0 calc(100% - 28px)
+  );
 }
 
 @layer base {
@@ -27,15 +102,24 @@
   }
 
   body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-attachment: fixed;
+    color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-cobalt);
+    outline: 3px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
   }
 }
