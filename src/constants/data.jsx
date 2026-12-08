@@ -2,8 +2,8 @@ import { FaGithub, FaLinkedin, FaFacebook, FaYoutube } from "react-icons/fa";
 
 export const personalInfo = {
   name: "Zaedrick Alvarico",
-  role: "Web Developer",
-  bio: "Hi, I’m Zaedrick, a Web Developer actively looking for opportunities. I specialize in building fast, responsive React applications and also have a strong interest in UI/UX design. I focus on creating clean, functional, and user-friendly digital experiences.",
+  role: "CMS Developer | Frontend Developer",
+  bio: "I'm a CMS Developer at Entain with experience in website content management, frontend development, and digital experiences. I work with Sitecore to maintain and update website content, implement frontend changes, and ensure pages meet design and quality standards.",
   email: "zaedrickalvarico@gmail.com",
   location: "Philippines",
   timeZone: "Asia/Manila",
@@ -13,9 +13,15 @@ export const personalInfo = {
 
 export const projects = [
   {
+    title: "SiteKit",
+    tech: "HTML, CSS, JavaScript",
+    desc: "A CMS quick-reference toolkit developed to organize frequently used development resources, templates, SmartLinks, brand colors, and other workflow utilities.",
+    github: "https://sitekit-tau.vercel.app/",
+  },
+  {
     title: "Portfolio Website",
     tech: "React, Tailwind CSS, Framer Motion",
-    desc: "Personal portfolio showcasing projects, skills, and Goals.",
+    desc: "A personal portfolio showcasing web development projects, technical skills, and design interests.",
     github: "https://github.com/zaeddd/Me",
   },
   {
@@ -47,12 +53,6 @@ export const projects = [
     tech: "C++",
     desc: "Designed and implemented a barangay management program with a user interface to request and manage official forms, improving efficiency and organization.",
     github: "https://github.com/zaeddd/Brgy-management-system-using-C",
-  },
-  {
-    title: "SiteKit",
-    tech: "HTML, CSS, JavaScript",
-    desc: "SiteKit is a lightweight CMS quick-reference page for brand colors, QA filters, site tools, REST templates, SmartLinks, banner generation, and slab image utilities.",
-    github: "https://sitekit-tau.vercel.app/",
   },
 ];
 
@@ -94,8 +94,8 @@ export const experiences = [
   {
     title: "JR CMS Developer",
     company: "Entain",
-    period: "2026",
-    desc: " ",
+    period: "2026 – Present",
+    desc: "Working with Sitecore CMS to manage, maintain, and update website content across digital platforms.\n Edit and maintain website content, HTML, and CSS within the CMS.\n Implement frontend changes and updates to improve user experience and site functionality.\n Collaborate with design and development teams to ensure content aligns with brand guidelines and project requirements.\n Conduct quality assurance checks to ensure content accuracy, functionality, and responsiveness across devices.\n Troubleshoot and resolve frontend issues related to website content, layout, and performance.\n Utilize internal development resources and productivity tools to streamline workflow and enhance efficiency.\n Explore AI-assisted tools and automation to simplify repetitive development tasks.",
     color: "cyan",
   },
   // {
@@ -118,36 +118,35 @@ export const tools = [
 ];
 
 export const goals = [
-  "Secure a role as a Frontend or Web Developer",
-  "Improve and master React and modern frontend tools",
-  "Strengthen UI/UX design skills through real projects",
-  "Build production-ready applications for real users",
+  "Deepen my expertise in Sitecore and enterprise CMS platforms",
+  "Improve my frontend development skills with modern JavaScript frameworks",
+  "Learn more about CMS architecture, integrations, and content workflows",
+  "Develop tools and automation that improve development productivity",
+  "Strengthen my UI/UX design skills and understanding of user experience",
+  "Build scalable, maintainable, and user-friendly digital experiences",
 ];
 
 export const achievements = [
   {
-    title: "Web Projects Built",
-    value: "2",
+    title: "",
+    value: "Personal & Academic Projects",
     desc: "Built responsive web projects using React, focusing on clean UI and smooth user experience.",
-    color: "yellow",
   },
   {
-    title: "WordPress Pages Managed",
-    value: "5+",
+    title: "",
+    value: "WordPress Development Experience",
     desc: "Created and updated shop pages and content using WordPress for small business websites.",
-    color: "cyan",
   },
   {
-    title: "UI/UX Practice",
-    value: "Ongoing",
+    title: "",
+    value: "Continuous UI/UX Learning",
     desc: "Continuously improving UI/UX design skills through personal projects and redesign studies.",
     color: "pink",
   },
   {
-    title: "Design Assets Created",
-    value: "20+",
+    title: "",
+    value: "20+ Design Assets Created",
     desc: "Designed product graphics and visual assets for web and shop listings.",
-    color: "violet",
   },
 ];
 
@@ -163,7 +162,7 @@ export const skills = [
   },
   {
     category: "CMS",
-    skills: ["Sitecore", "WordPress"],
+    skills: ["Sitecore", "WordPress", "Content Management", "Content Editing"],
   },
   {
     category: "Backend",
