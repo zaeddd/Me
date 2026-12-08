@@ -598,11 +598,11 @@ function App() {
       <main id="main" className="mx-auto max-w-5xl px-5 md:px-8">
         <Hero />
         <Marquee />
-        <Projects />
         <Experience />
+        <Projects />
         <Skills />
-        <Goals />
         <Certificates />
+        <Goals />
         <Contact />
       </main>
       <footer className="border-t border-line py-8 text-center text-sm text-muted">
