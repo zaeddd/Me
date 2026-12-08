@@ -367,9 +367,21 @@ function Experience() {
             </h3>
             <p className="text-muted">{exp.company}</p>
             {exp.desc.trim() && (
-              <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
-                {exp.desc}
-              </p>
+              exp.desc.includes("\n") ? (
+                <ul className="mt-3 max-w-[62ch] list-disc space-y-1 pl-5 leading-relaxed text-muted">
+                  {exp.desc
+                    .split("\n")
+                    .map((item) => item.trim())
+                    .filter(Boolean)
+                    .map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                </ul>
+              ) : (
+                <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
+                  {exp.desc}
+                </p>
+              )
             )}
           </li>
         ))}
