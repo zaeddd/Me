@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import { Award, ExternalLink, Mail, Moon, Sun } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
@@ -15,7 +20,8 @@ import {
   certificates,
 } from "./constants/data";
 
-import pp from "./assets/pp.jpg";
+import face from "./assets/face.svg";
+import { getSkillIcons, marqueeItems } from "./constants/icons";
 
 const navLinks = [
   { label: "Projects", href: "#projects" },
@@ -41,6 +47,58 @@ function useLocalTime(timeZone) {
   }, [timeZone]);
 
   return time;
+}
+
+function useTypewriter(text, { speed = 85, delay = 500 } = {}) {
+  const reduceMotion = useReducedMotion();
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    let i = 0;
+    let interval;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        i += 1;
+        setCount(i);
+        if (i >= text.length) clearInterval(interval);
+      }, speed);
+    }, delay);
+    return () => {
+      clearTimeout(start);
+      clearInterval(interval);
+    };
+  }, [text, speed, delay, reduceMotion]);
+
+  const shown = reduceMotion ? text.length : Math.min(count, text.length);
+  return { shown, done: shown >= text.length };
+}
+
+function useReveal() {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) return {};
+  return {
+    initial: { opacity: 0, y: 32 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "0px 0px -80px 0px" },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  };
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
+  });
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-30 h-1 origin-left bg-accent"
+      aria-hidden
+    />
+  );
 }
 
 function useTheme() {
@@ -75,8 +133,13 @@ function getProjectLink(url) {
 }
 
 function Section({ id, title, children }) {
+  const reveal = useReveal();
   return (
-    <section id={id} className="border-t border-line py-14 md:py-20">
+    <motion.section
+      id={id}
+      className="border-t border-line py-14 md:py-20"
+      {...reveal}
+    >
       <div className="grid gap-8 md:grid-cols-[15rem_1fr] md:gap-12">
         <h2 className="flex items-center gap-3 font-display text-4xl font-extrabold uppercase tracking-wide md:sticky md:top-24 md:self-start">
           <span
@@ -87,7 +150,7 @@ function Section({ id, title, children }) {
         </h2>
         <div>{children}</div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -138,8 +201,20 @@ function Header({ theme, onToggleTheme }) {
 function Hero() {
   const reduceMotion = useReducedMotion();
   const time = useLocalTime(personalInfo.timeZone);
-  const [firstName, ...rest] = personalInfo.name.split(" ");
-  const lastName = rest.join(" ");
+  const [firstName] = personalInfo.name.split(" ");
+  const { shown, done } = useTypewriter(personalInfo.name);
+  const typed = personalInfo.name.slice(0, shown);
+  const line1 = typed.slice(0, firstName.length);
+  const line2 = typed.slice(firstName.length + 1);
+  const cursorOnFirstLine = shown <= firstName.length;
+  const cursor = (
+    <span
+      className={`ml-[0.05em] inline-block h-[0.72em] w-[0.07em] bg-accent ${
+        done ? "animate-blink motion-reduce:animate-none" : ""
+      }`}
+      aria-hidden
+    />
+  );
 
   const container = {
     hidden: {},
@@ -174,9 +249,17 @@ function Hero() {
           variants={item}
           className="mt-6 font-display text-[clamp(3.5rem,14vw,9.5rem)] font-extrabold uppercase leading-[0.85] tracking-tight"
         >
-          {firstName}
-          <br />
-          {lastName}
+          <span className="sr-only">{personalInfo.name}</span>
+          <span aria-hidden className="block">
+            <span className="block min-h-[0.85em]">
+              {line1}
+              {cursorOnFirstLine && cursor}
+            </span>
+            <span className="block min-h-[0.85em]">
+              {line2}
+              {!cursorOnFirstLine && cursor}
+            </span>
+          </span>
         </motion.h1>
 
         <motion.p
@@ -225,14 +308,42 @@ function Hero() {
           aria-hidden
         />
         <img
-          src={pp}
-          alt={`Illustrated portrait of ${personalInfo.name}`}
+          src={face}
+          alt={`Illustrated avatar of ${personalInfo.name}`}
           width="800"
           height="800"
           className="cut-lg relative aspect-square w-full object-cover"
         />
       </motion.div>
     </motion.div>
+  );
+}
+
+function Marquee() {
+  const row = (
+    <ul className="flex shrink-0 items-center gap-10 pr-10">
+      {marqueeItems.map(({ label, icon: Icon }) => (
+        <li
+          key={label}
+          className="flex items-center gap-3 font-display text-xl font-bold uppercase tracking-wider text-muted"
+        >
+          <Icon size={24} className="text-accent-ink" aria-hidden />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <div
+      aria-hidden
+      className="overflow-hidden border-y border-line py-5 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] motion-reduce:hidden"
+    >
+      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+        {row}
+        {row}
+      </div>
+    </div>
   );
 }
 
@@ -340,8 +451,16 @@ function Skills() {
               {group.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="cut bg-surface px-4 py-1.5 text-sm font-medium"
+                  className="cut flex items-center gap-2 bg-surface px-4 py-2 text-sm font-medium"
                 >
+                  {getSkillIcons(skill).map((Icon, i) => (
+                    <Icon
+                      key={i}
+                      size={16}
+                      className="shrink-0 text-accent-ink"
+                      aria-hidden
+                    />
+                  ))}
                   {skill}
                 </li>
               ))}
@@ -361,7 +480,17 @@ function Skills() {
               key={tool}
               className="flex items-baseline justify-between gap-4 border-b border-line py-3"
             >
-              <span className="font-semibold">{name}</span>
+              <span className="flex items-center gap-2.5 font-semibold">
+                {getSkillIcons(name).map((Icon, i) => (
+                  <Icon
+                    key={i}
+                    size={18}
+                    className="shrink-0 text-accent-ink"
+                    aria-hidden
+                  />
+                ))}
+                {name}
+              </span>
               <span className="text-sm text-muted">{purpose}</span>
             </li>
           );
@@ -408,8 +537,13 @@ function Certificates() {
 }
 
 function Contact() {
+  const reveal = useReveal();
   return (
-    <section id="contact" className="pb-16 pt-4 md:pb-24">
+    <motion.section
+      id="contact"
+      className="pb-16 pt-4 md:pb-24"
+      {...reveal}
+    >
       <div className="cut-lg bg-panel p-8 text-panel-fg md:p-14">
         <h2 className="max-w-[14ch] font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-7xl">
           Looking for a web developer?
@@ -444,7 +578,7 @@ function Contact() {
           ))}
         </ul>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -459,9 +593,11 @@ function App() {
       >
         Skip to content
       </a>
+      <ScrollProgress />
       <Header theme={theme} onToggleTheme={toggleTheme} />
       <main id="main" className="mx-auto max-w-5xl px-5 md:px-8">
         <Hero />
+        <Marquee />
         <Projects />
         <Experience />
         <Skills />

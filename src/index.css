@@ -41,6 +41,23 @@
   --panel-btn-fg: #ece8e1;
 }
 
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-blink: blink 1s step-end infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
 @theme inline {
   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui,
     sans-serif;
