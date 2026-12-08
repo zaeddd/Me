@@ -347,6 +347,49 @@ function Marquee() {
   );
 }
 
+function Experience() {
+  const timeline = [...experiences].reverse();
+
+  return (
+    <Section id="experience" title="Experience">
+      <ol className="relative space-y-10 border-l border-line pl-8">
+        {timeline.map((exp) => (
+          <li key={`${exp.company}-${exp.period}`} className="relative">
+            <span
+              className="absolute left-[calc(-2rem-6.5px)] top-2 h-3 w-3 rotate-45 bg-accent"
+              aria-hidden
+            />
+            <p className="font-display text-lg font-bold tracking-widest text-accent-ink">
+              {exp.period}
+            </p>
+            <h3 className="mt-1 font-display text-2xl font-bold uppercase tracking-wide">
+              {exp.title}
+            </h3>
+            <p className="text-muted">{exp.company}</p>
+            {exp.desc.trim() && (
+              <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
+                {exp.desc}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <dl className="mt-14 grid grid-cols-2 gap-px border border-line bg-line">
+        {achievements.map((ach) => (
+          <div key={ach.title} className="border-t-2 border-accent bg-surface p-5">
+            <dd className="font-display text-4xl font-extrabold uppercase tracking-wide">
+              {ach.value}
+            </dd>
+            <dt className="mt-1 text-sm font-semibold">{ach.title}</dt>
+            <dd className="mt-1 text-xs leading-snug text-muted">{ach.desc}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  );
+}
+
 function Projects() {
   return (
     <Section id="projects" title="Projects">
@@ -391,49 +434,6 @@ function Projects() {
           );
         })}
       </ul>
-    </Section>
-  );
-}
-
-function Experience() {
-  const timeline = [...experiences].reverse();
-
-  return (
-    <Section id="experience" title="Experience">
-      <ol className="relative space-y-10 border-l border-line pl-8">
-        {timeline.map((exp) => (
-          <li key={`${exp.company}-${exp.period}`} className="relative">
-            <span
-              className="absolute left-[calc(-2rem-6.5px)] top-2 h-3 w-3 rotate-45 bg-accent"
-              aria-hidden
-            />
-            <p className="font-display text-lg font-bold tracking-widest text-accent-ink">
-              {exp.period}
-            </p>
-            <h3 className="mt-1 font-display text-2xl font-bold uppercase tracking-wide">
-              {exp.title}
-            </h3>
-            <p className="text-muted">{exp.company}</p>
-            {exp.desc.trim() && (
-              <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
-                {exp.desc}
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      <dl className="mt-14 grid grid-cols-2 gap-px border border-line bg-line">
-        {achievements.map((ach) => (
-          <div key={ach.title} className="border-t-2 border-accent bg-surface p-5">
-            <dd className="font-display text-4xl font-extrabold uppercase tracking-wide">
-              {ach.value}
-            </dd>
-            <dt className="mt-1 text-sm font-semibold">{ach.title}</dt>
-            <dd className="mt-1 text-xs leading-snug text-muted">{ach.desc}</dd>
-          </div>
-        ))}
-      </dl>
     </Section>
   );
 }
@@ -500,24 +500,6 @@ function Skills() {
   );
 }
 
-function Goals() {
-  return (
-    <Section id="goals" title="Goals">
-      <ul className="space-y-4">
-        {goals.map((goal) => (
-          <li key={goal} className="flex items-start gap-4 text-lg leading-snug">
-            <span
-              className="mt-2 h-2.5 w-2.5 shrink-0 rotate-45 bg-accent"
-              aria-hidden
-            />
-            {goal}
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
 function Certificates() {
   return (
     <Section id="certificates" title="Certificates">
@@ -529,6 +511,24 @@ function Certificates() {
           >
             <Award size={20} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden />
             {cert}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Goals() {
+  return (
+    <Section id="goals" title="Goals">
+      <ul className="space-y-4">
+        {goals.map((goal) => (
+          <li key={goal} className="flex items-start gap-4 text-lg leading-snug">
+            <span
+              className="mt-2 h-2.5 w-2.5 shrink-0 rotate-45 bg-accent"
+              aria-hidden
+            />
+            {goal}
           </li>
         ))}
       </ul>
