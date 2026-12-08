@@ -546,11 +546,11 @@ function Contact() {
     >
       <div className="cut-lg bg-panel p-8 text-panel-fg md:p-14">
         <h2 className="max-w-[14ch] font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-7xl">
-          Looking for a web developer?
+          Let's build something meaningful
         </h2>
         <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-panel-muted">
-          I’m open to frontend and web developer roles, and happy to talk about
-          collaborations. Send me a message and I’ll reply as soon as I can.
+          I'm always interested in connecting with people and exploring opportunities in CMS development, frontend development, and web technologies.
+          Whether it's collaborating on a project, sharing ideas, or discussing new opportunities, I'd love to connect.
         </p>
 
         <a

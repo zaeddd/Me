@@ -96,7 +96,6 @@ export const experiences = [
     company: "Entain",
     period: "2026 – Present",
     desc: "Working with Sitecore CMS to manage, maintain, and update website content across digital platforms.\n Edit and maintain website content, HTML, and CSS within the CMS.\n Implement frontend changes and updates to improve user experience and site functionality.\n Collaborate with design and development teams to ensure content aligns with brand guidelines and project requirements.\n Conduct quality assurance checks to ensure content accuracy, functionality, and responsiveness across devices.\n Troubleshoot and resolve frontend issues related to website content, layout, and performance.\n Utilize internal development resources and productivity tools to streamline workflow and enhance efficiency.\n Explore AI-assisted tools and automation to simplify repetitive development tasks.",
-    color: "cyan",
   },
   // {
   //   title: "",
