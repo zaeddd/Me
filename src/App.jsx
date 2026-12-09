@@ -24,8 +24,8 @@ import face from "./assets/face.svg";
 import { getSkillIcons, marqueeItems } from "./constants/icons";
 
 const navLinks = [
-  { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
